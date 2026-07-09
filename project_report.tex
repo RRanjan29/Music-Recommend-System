@@ -1,0 +1,330 @@
+\documentclass[12pt,a4paper]{report}
+
+% --- Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{margin=1.25in}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage{url}
+
+% --- Chapter Heading Style ---
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{0pt}{40pt}
+
+% --- Custom spacing for front matter ---
+\newcommand{\frontsection}[1]{
+    \chapter*{#1}
+    \addcontentsline{toc}{chapter}{#1}
+}
+
+\begin{document}
+
+% ==========================================
+% PAGE 1: TITLE PAGE
+% ==========================================
+\begin{titlepage}
+    \centering
+    \setstretch{1.5}
+    
+    {\Huge \textbf{Hybrid Content-Based Music Recommender}} \\
+    {\Huge \textbf{with Dynamic Song Ingestion}}
+    
+    \vspace{2cm}
+    
+    {\large Project report submitted in \\ partial fulfillment of the requirements for the degree of}
+    
+    \vspace{1.5cm}
+    
+    {\Large \textbf{B.Tech / M.Tech (Update as applicable)}} \\
+    {\large in} \\
+    {\Large \textbf{Computer Science and Engineering}}
+    
+    \vfill
+    
+    {\large by} \\
+    {\Large \textbf{Priyanshu Ranjan}} \\
+    {\Large \textbf{Roll No: (Update Roll Number)}}
+    
+    \vfill
+    \vfill
+    
+    {\large \textbf{DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING}} \\
+    {\large \textbf{University of Kalyani}} \\
+    {\large Kalyani, India}
+    
+    \vspace{1cm}
+    
+    {\large February, 2026}
+    
+\end{titlepage}
+
+% Blank page after title
+\newpage\thispagestyle{empty}\mbox{}\newpage
+
+% --- Front Matter Numbering ---
+\pagenumbering{roman}
+
+% ==========================================
+% PAGE 3: DECLARATION
+% ==========================================
+\setcounter{page}{1}
+\frontsection{Declaration}
+\setstretch{1.2}
+I, Priyanshu Ranjan, declare that this report titled ``Hybrid Content-Based Music Recommender with Dynamic Song Ingestion'' is a bona fide record of the work carried out by me under the supervision of (Supervisor Name). This report represents my ideas in my own words and where others' ideas or words have been included, I have adequately cited and referenced the original sources. I also declare that I have adhered to all principles of academic honesty and integrity and have not misrepresented or fabricated any idea, data, fact, or source in my submission. I further declare that the work reported in this report has not been and will not be submitted, either in part or in full, for the award of any other degree or diploma of this institute or any other institute.
+
+\vspace{2cm}
+
+\noindent Date: \hfill \begin{tabular}{r} \hline Priyanshu Ranjan \\ Roll No: (Update) \\ CSE Department \end{tabular}
+
+\newpage\thispagestyle{empty}\mbox{}\newpage
+
+% ==========================================
+% PAGE 5: ACKNOWLEDGMENT
+% ==========================================
+\setcounter{page}{3}
+\frontsection{Acknowledgment}
+I would like to express my sincere gratitude to my supervisor, (Supervisor Name), Department of Computer Science and Engineering, University of Kalyani, for valuable guidance, motivation, and technical feedback throughout this project. The regular discussions and suggestions significantly improved both the implementation and presentation quality of this work.
+
+I am also thankful to Dr. Priya Ranjan Sinha Mahapatra, Professor and Head of the Department of Computer Science and Engineering, for continuous encouragement and academic support. I extend my thanks to all faculty members and staff of the department for their cooperation.
+
+Finally, I am deeply grateful to my family and friends for their support and encouragement during the completion of this project.
+
+\newpage\thispagestyle{empty}\mbox{}\newpage
+
+% ==========================================
+% PAGE 7: CERTIFICATE
+% ==========================================
+\setcounter{page}{5}
+\frontsection{Certificate}
+This is to certify that the project report entitled ``Hybrid Content-Based Music Recommender with Dynamic Song Ingestion'' submitted by ``Priyanshu Ranjan'' (Roll No. (Update)) in partial fulfillment for the award of the degree in Computer Science and Engineering is a bona fide work carried out under my supervision. The report fulfills the requirements as per the regulations of the University and, in my opinion, meets the necessary standards for submission.
+
+\vspace{3cm}
+
+\noindent Internal Supervisor \hfill External Supervisor (if any) \hfill Head of the Department
+
+\vspace{3cm}
+
+\noindent External Examiner(s)
+
+\newpage\thispagestyle{empty}\mbox{}\newpage
+
+% ==========================================
+% ABSTRACT, ABBREVIATIONS, SYMBOLS
+% ==========================================
+\setcounter{page}{7}
+\frontsection{Abstract}
+This report presents a hybrid music recommender system that combines audio-content similarity and metadata-based similarity for top-$K$ song recommendation. Audio features are extracted from raw music files using Mel-Frequency Cepstral Coefficients (MFCC), spectral centroid, and spectral contrast. Metadata (genre, title, artist) is aligned with extracted features to build a recommendation dataset. The recommendation score is computed as a weighted combination of cosine audio similarity and genre matching score.
+
+The system is implemented as a Streamlit application with two key capabilities: (1) recommendation from an existing catalog and (2) ingestion of new user-uploaded songs through a dedicated interface tab. Ingested songs can be included for the active session or persisted to local storage for future recommendations.
+
+Performance evaluation is carried out through an offline script that computes Precision@K, Recall@K, MAP@K, nDCG@K, catalog coverage, and recommendation diversity across hybrid weights. Experimental results confirm that metadata-heavy settings maximize genre-consistent ranking metrics under the current relevance definition, while audio-heavy settings improve diversity and catalog exploration.
+
+\newpage\thispagestyle{empty}\mbox{}\newpage
+
+\setcounter{page}{9}
+\frontsection{List of Abbreviations}
+\begin{itemize}
+    \item MFCC: Mel-Frequency Cepstral Coefficients
+    \item UI: User Interface
+    \item CSV: Comma-Separated Values
+    \item MAP: Mean Average Precision
+    \item nDCG: Normalized Discounted Cumulative Gain
+    \item DSP: Digital Signal Processing
+    \item ANN: Approximate Nearest Neighbor
+\end{itemize}
+\newpage\thispagestyle{empty}\mbox{}\newpage
+
+\setcounter{page}{11}
+\frontsection{List of Symbols}
+\begin{itemize}
+    \item $w$: hybrid weight for audio similarity ($0 \leq w \leq 1$)
+    \item $s_a$: audio similarity score
+    \item $s_m$: metadata similarity score
+    \item $s_h$: hybrid score
+    \item $K$: number of recommended items
+\end{itemize}
+\newpage\thispagestyle{empty}\mbox{}\newpage
+
+% ==========================================
+% CONTENTS
+% ==========================================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\tableofcontents
+
+\newpage\thispagestyle{empty}\mbox{}\newpage
+
+% ==========================================
+% CHAPTERS
+% ==========================================
+\chapter{Introduction}
+Music recommendation is a central task in modern media systems. Traditional methods based only on metadata can produce broad recommendations, while pure signal-based methods can miss contextual semantics. This project addresses this gap by building a hybrid recommender that combines both views.
+
+The project objectives are:
+\begin{itemize}
+    \item Build a content-based recommender from audio and metadata.
+    \item Provide an interactive web interface for recommendation.
+    \item Add a practical ingestion pipeline for new songs.
+    \item Evaluate recommendation quality using standard ranking metrics.
+\end{itemize}
+
+The implemented system uses the FMA small dataset and a local processing pipeline to extract features and compute recommendations in real time.
+
+\chapter{Literature Review}
+Content-based recommendation using acoustic features has been widely studied in music information retrieval. MFCC and spectral descriptors are commonly used to represent timbral characteristics and have shown practical effectiveness in low-resource setups \cite{tzanetakis2002, van2013deep}.
+
+Hybrid recommendation techniques combine content and metadata or collaborative signals to balance precision and diversity. Such systems are generally more robust to cold-start scenarios than pure collaborative models \cite{celma2010music}.
+
+Evaluation of ranking systems often relies on Precision@K, Recall@K, MAP, and nDCG. Diversity and coverage are additional useful diagnostics for understanding exploration-exploitation trade-offs in recommendation systems \cite{aggarwal2016recommender}.
+
+\chapter{Proposed Work}
+\section*{System Architecture}
+The system has two major components:
+\begin{itemize}
+    \item \textbf{Offline feature extraction}: \texttt{processor.py} reads audio files and extracts MFCC, spectral centroid, and spectral contrast. Features are saved in \texttt{audio\_features.csv}.
+    \item \textbf{Online recommendation UI}: \texttt{app.py} loads features and metadata, computes hybrid scores, and renders top recommendations in Streamlit.
+\end{itemize}
+
+\section*{Feature Representation}
+Each track is represented by:
+\begin{itemize}
+    \item 13 MFCC mean coefficients,
+    \item 1 spectral centroid mean,
+    \item 7 spectral contrast means.
+\end{itemize}
+Total feature dimension = 21.
+
+\section*{Hybrid Scoring}
+For a query track, the final recommendation score is:
+\[
+s_h = w \cdot s_a + (1 - w) \cdot s_m
+\]
+where $s_a$ is cosine similarity between normalized audio vectors and $s_m$ is binary genre match.
+
+\section*{Ingestion Pipeline}
+A dedicated ``Ingest Song'' tab allows users to upload songs and enter metadata (title, artist, genre). The app extracts features and supports:
+\begin{itemize}
+    \item session-only insertion, and
+    \item persistent insertion (\texttt{ingested\_audio/}, \texttt{ingested\_tracks.csv}).
+\end{itemize}
+
+\section*{Engineering Improvements}
+The following improvements were implemented:
+\begin{itemize}
+    \item Replaced full pairwise similarity matrix with query-to-all scoring to reduce memory growth.
+    \item Improved null handling in metadata joins.
+    \item Added extraction failure logging in \texttt{feature\_extraction.log}.
+    \item Pinned dependency versions for reproducibility.
+\end{itemize}
+
+\chapter{Results and Discussion}
+\section*{Evaluation Setup}
+Offline evaluation was executed using \texttt{evaluate\_performance.py} with:
+\begin{itemize}
+    \item 1542 evaluated tracks,
+    \item 8 genres,
+    \item 500 random seed tracks,
+    \item top-$K=5$ ranking.
+\end{itemize}
+
+Relevance was defined as genre match between seed and recommended track.
+
+\section*{Quantitative Summary}
+\begin{table}[H]
+\centering
+\caption{Best observed configuration (by nDCG@5)}
+\begin{tabular}{l c}
+\toprule
+Metric & Value \\
+\midrule
+Best weight ($w$) & 0.00 \\
+Precision@5 & 1.0000 \\
+Recall@5 & 0.0264 \\
+MAP@5 & 1.0000 \\
+nDCG@5 & 1.0000 \\
+Coverage@5 & 0.0577 \\
+Diversity@5 & 0.0000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Performance Curves}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{performance_artifacts/metrics_vs_weight.png}
+    \caption{Ranking metrics versus hybrid weight}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{performance_artifacts/coverage_diversity_vs_weight.png}
+    \caption{Coverage and diversity versus hybrid weight}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{performance_artifacts/precision_recall_vs_k_best_weight.png}
+    \caption{Precision/Recall versus K at best nDCG weight}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{performance_artifacts/score_distribution_hist.png}
+    \caption{Relevant and non-relevant score distribution}
+\end{figure}
+
+\section*{Discussion}
+Under genre-match relevance, metadata-dominant weighting produces near-perfect ranking metrics because the relevance signal is aligned with genre itself. Audio-dominant weighting increases diversity and coverage but reduces genre-aligned ranking quality. Therefore, deployment weight should be selected based on product goal: strict genre consistency versus exploration diversity.
+
+\chapter{Conclusion and Future Scope}
+This project delivers a complete hybrid recommender workflow with practical engineering additions:
+\begin{itemize}
+    \item audio feature extraction from raw tracks,
+    \item metadata-aware ranking,
+    \item Streamlit recommendation interface,
+    \item dynamic user-song ingestion and persistence,
+    \item reproducible offline evaluation with plotted metrics.
+\end{itemize}
+
+Future work includes:
+\begin{itemize}
+    \item richer metadata features (mood, tempo, artist networks),
+    \item learned embeddings from deep audio models,
+    \item ANN indexing for large-scale retrieval,
+    \item user-personalized ranking with feedback loops.
+\end{itemize}
+
+% ==========================================
+% BIBLIOGRAPHY
+% ==========================================
+\begin{thebibliography}{9}
+\bibitem{tzanetakis2002}
+G. Tzanetakis and P. Cook.
+Musical genre classification of audio signals.
+\textit{IEEE Transactions on Speech and Audio Processing}, 10(5):293--302, 2002.
+
+\bibitem{van2013deep}
+A. van den Oord, S. Dieleman, and B. Schrauwen.
+Deep content-based music recommendation.
+In \textit{Advances in Neural Information Processing Systems (NIPS)}, 2013.
+
+\bibitem{celma2010music}
+O. Celma.
+\textit{Music Recommendation and Discovery}.
+Springer, 2010.
+
+\bibitem{aggarwal2016recommender}
+C. C. Aggarwal.
+\textit{Recommender Systems: The Textbook}.
+Springer, 2016.
+\end{thebibliography}
+
+\end{document}

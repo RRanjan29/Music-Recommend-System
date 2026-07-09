@@ -1,0 +1,4 @@
+__pycache__/
+fma_metadata/
+fma_small/
+*.pyc
